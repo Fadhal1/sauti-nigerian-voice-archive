@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sauti — Nigerian Voice Archive</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:wght@400;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<!-- SheetJS for Excel export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --earth: #0a1a0e;
+    --terracotta: #cc0000;
+    --gold: #00a651;
+    --sand: #e8f5ee;
+    --kente-green: #006633;
+    --cream: #f0faf4;
+    --ng-green: #008751;
+    --ng-red: #cc0000;
+    --ng-white: #ffffff;
+    --ng-red: #cc0000;
+    --ng-white: #ffffff;
+    --panel-bg: rgba(0,166,81,0.04);
+    --border: rgba(0,166,81,0.18);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Nunito', sans-serif; background: var(--earth); color: var(--sand); min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(0,166,81,0.03) 30px, rgba(0,166,81,0.03) 31px),
+      repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(204,0,0,0.025) 30px, rgba(204,0,0,0.025) 31px);
+  }
+
+  /* ── HEADER ── */
+  header { position: relative; z-index: 10; border-bottom: 2px solid rgba(0,166,81,0.28); background: linear-gradient(180deg,rgba(0,4,2,.97) 0%,rgba(10,26,14,.92) 100%); }
+  .header-stripe { height: 9px; background: linear-gradient(90deg, #008751 33.3%, #ffffff 33.3% 66.6%, #008751 66.6%); box-shadow: 0 2px 12px rgba(0,135,81,0.4); }
+  .header-inner { max-width: 1240px; margin: 0 auto; padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .logo-area { display: flex; align-items: center; gap: 16px; }
+  .logo-symbol { width: 50px; height: 50px; } .logo-symbol svg { width: 100%; height: 100%; }
+  .logo-text h1 { font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:900; color:#00a651; letter-spacing:-.02em; line-height:1; }
+  .logo-text p { font-family:'Space Mono',monospace; font-size:.6rem; color:rgba(232,245,238,.42); letter-spacing:.15em; text-transform:uppercase; margin-top:3px; }
+  .header-stats { display: flex; gap: 28px; }
+  .stat-pill { text-align: center; }
+  .stat-pill .num { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; color:var(--gold); display:block; }
+  .stat-pill .label { font-family:'Space Mono',monospace; font-size:.56rem; color:rgba(232,245,238,.32); text-transform:uppercase; letter-spacing:.1em; }
+
+  /* ── MAIN ── */
+  main { position: relative; z-index: 10; max-width: 1240px; margin: 0 auto; padding: 32px 40px 80px; }
+  .section-heading { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--gold); letter-spacing:.08em; text-transform:uppercase; display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .section-heading::before { content:''; display:block; width:24px; height:3px; background:var(--ng-red); border-radius:2px; flex-shrink:0; }
+
+  /* progress */
+  .progress-bar { height:3px; background:rgba(0,166,81,.1); border-radius:2px; overflow:hidden; margin-bottom:32px; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,var(--ng-red),var(--ng-green)); border-radius:2px; width:0%; transition:width .5s ease; }
+
+  /* ── PRODUCTION GUIDE TIP ── */
+  .tip-banner { background:rgba(0,135,81,0.08); border:1px solid rgba(0,135,81,0.3); border-left:4px solid var(--ng-green); border-radius:10px; padding:14px 18px; margin-bottom:32px; display:flex; gap:12px; align-items:flex-start; }
+  .tip-banner svg { width:18px; height:18px; color:var(--ng-green); flex-shrink:0; margin-top:1px; }
+  .tip-banner p { font-size:.82rem; color:rgba(232,245,238,.65); line-height:1.55; }
+  .tip-banner strong { color:#4ddd96; }
+
+  /* ── LANGUAGE BLOCK ── */
+  .language-block { background:var(--panel-bg); border:1px solid rgba(0,166,81,.15); border-radius:18px; padding:22px; margin-bottom:32px; }
+  .lang-grid { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .lang-btn { padding:6px 16px; border-radius:50px; border:1.5px solid rgba(0,166,81,.22); background:transparent; color:rgba(232,245,238,.58); font-family:'Nunito',sans-serif; font-size:.81rem; font-weight:600; cursor:pointer; transition:all .18s; white-space:nowrap; }
+  .lang-btn:hover { border-color:var(--gold); color:var(--gold); background:rgba(0,166,81,.07); }
+  .lang-btn.active { background:var(--ng-green); border-color:var(--ng-green); color:#fff; box-shadow:0 4px 14px rgba(204,0,0,.38); }
+  .lang-btn.custom-lang { border-color:rgba(0,135,81,.38); color:rgba(100,220,150,.65); }
+  .lang-btn.custom-lang.active { background:var(--ng-green); border-color:var(--ng-green); color:#fff; box-shadow:0 4px 14px rgba(0,135,81,.38); }
+  .lang-btn.custom-lang:hover { border-color:var(--ng-green); color:#4ddd96; background:rgba(0,135,81,.07); }
+
+  /* add language */
+  .add-lang-row { display:flex; gap:9px; align-items:center; padding-top:14px; border-top:1px solid rgba(0,166,81,.08); }
+  .add-lang-row input { flex:1; background:rgba(0,0,0,.3); border:1.5px solid rgba(0,135,81,.22); border-radius:9px; color:var(--sand); font-family:'Nunito',sans-serif; font-size:.86rem; padding:8px 13px; outline:none; transition:border-color .2s; }
+  .add-lang-row input:focus { border-color:rgba(0,135,81,.55); }
+  .add-lang-row input::placeholder { color:rgba(232,245,238,.18); }
+  .btn-add-lang { padding:8px 18px; background:rgba(0,135,81,.16); border:1.5px solid rgba(0,135,81,.42); border-radius:9px; color:#4ddd96; font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; gap:5px; transition:all .2s; white-space:nowrap; }
+  .btn-add-lang:hover { background:rgba(0,135,81,.3); }
+  .btn-add-lang svg { width:12px; height:12px; }
+
+  /* dialect */
+  .dialect-section { margin-top:16px; padding-top:16px; border-top:1px solid rgba(0,166,81,.08); }
+  .dialect-header { display:flex; align-items:center; gap:9px; margin-bottom:10px; flex-wrap:wrap; }
+  .dialect-label { font-family:'Space Mono',monospace; font-size:.63rem; color:rgba(232,245,238,.38); text-transform:uppercase; letter-spacing:.12em; }
+  .lang-badge-sm { background:var(--ng-red); color:#fff; padding:2px 8px; border-radius:4px; font-size:.58rem; font-family:'Space Mono',monospace; }
+  .opt-note { font-family:'Space Mono',monospace; font-size:.57rem; color:rgba(232,245,238,.2); }
+  .dialect-chips { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; min-height:8px; }
+  .dialect-chip { padding:4px 13px; border-radius:50px; border:1px solid rgba(0,166,81,.17); background:transparent; color:rgba(232,245,238,.52); font-family:'Nunito',sans-serif; font-size:.76rem; font-weight:600; cursor:pointer; transition:all .17s; }
+  .dialect-chip:hover { border-color:var(--gold); color:var(--gold); background:rgba(0,166,81,.06); }
+  .dialect-chip.active { background:rgba(0,166,81,.16); border-color:var(--gold); color:var(--gold); }
+  .add-dialect-row { display:flex; gap:7px; align-items:center; }
+  .add-dialect-row input { background:rgba(0,0,0,.22); border:1.5px solid rgba(0,166,81,.14); border-radius:8px; color:var(--sand); font-family:'Nunito',sans-serif; font-size:.81rem; padding:6px 11px; outline:none; transition:border-color .2s; width:220px; }
+  .add-dialect-row input:focus { border-color:rgba(0,166,81,.38); }
+  .add-dialect-row input::placeholder { color:rgba(232,245,238,.17); }
+  .btn-add-dialect { padding:6px 13px; background:rgba(0,166,81,.09); border:1.5px solid rgba(0,166,81,.28); border-radius:8px; color:var(--gold); font-family:'Space Mono',monospace; font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; gap:4px; transition:all .18s; white-space:nowrap; }
+  .btn-add-dialect:hover { background:rgba(0,166,81,.18); }
+  .btn-add-dialect svg { width:11px; height:11px; }
+  .dialect-selected-display { font-family:'Space Mono',monospace; font-size:.66rem; color:var(--gold); margin-top:8px; min-height:1.1em; }
+
+  /* ── TWO COL ── */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-bottom:32px; }
+
+  /* ── PANELS ── */
+  .panel { background:var(--panel-bg); border:1px solid var(--border); border-radius:20px; padding:24px; position:relative; overflow:hidden; }
+  .panel::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--ng-red),var(--ng-green)); }
+
+  /* record */
+  .record-zone { display:flex; flex-direction:column; align-items:center; gap:16px; padding:14px 0; }
+  .record-btn { width:106px; height:106px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .3s ease; background:linear-gradient(135deg,#cc0000,#8b0000); box-shadow:0 8px 28px rgba(204,0,0,.48); }
+  .record-btn:hover { transform:scale(1.05); box-shadow:0 12px 38px rgba(204,0,0,.58),0 0 0 8px rgba(204,0,0,.1); }
+  .record-btn.recording { animation:pulse-rec 1.2s ease-in-out infinite; background:linear-gradient(135deg,#cc0000,#7a0000); }
+  @keyframes pulse-rec { 0%,100%{box-shadow:0 8px 30px rgba(204,0,0,.5),0 0 0 0 rgba(204,0,0,.3);} 50%{box-shadow:0 8px 30px rgba(204,0,0,.7),0 0 0 18px rgba(204,0,0,0);} }
+  .record-btn svg { width:38px; height:38px; color:#fff; }
+  .record-btn .stop-icon { display:none; }
+  .record-btn.recording .mic-icon { display:none; }
+  .record-btn.recording .stop-icon { display:block; }
+  .record-timer { font-family:'Space Mono',monospace; font-size:1.9rem; font-weight:700; color:var(--gold); letter-spacing:.05em; min-height:2.3rem; }
+  .record-status { font-family:'Space Mono',monospace; font-size:.68rem; color:rgba(232,245,238,.36); text-transform:uppercase; letter-spacing:.14em; }
+
+  /* WAV notice */
+  .wav-badge { display:inline-flex; align-items:center; gap:5px; background:rgba(0,166,81,.1); border:1px solid rgba(0,166,81,.28); border-radius:6px; padding:3px 10px; font-family:'Space Mono',monospace; font-size:.62rem; color:var(--gold); letter-spacing:.07em; }
+
+  .waveform-container { width:100%; height:58px; background:rgba(0,0,0,.3); border-radius:10px; overflow:hidden; border:1px solid rgba(0,166,81,.15); }
+  #waveformCanvas { width:100%; height:100%; display:block; }
+  .or-divider { display:flex; align-items:center; gap:11px; margin:15px 0; }
+  .or-divider span { font-family:'Space Mono',monospace; font-size:.6rem; color:rgba(232,245,238,.2); text-transform:uppercase; letter-spacing:.1em; white-space:nowrap; }
+  .or-divider::before,.or-divider::after { content:''; flex:1; height:1px; background:rgba(0,166,81,.08); }
+  .upload-zone { border:2px dashed rgba(0,166,81,.2); border-radius:13px; padding:24px 18px; text-align:center; cursor:pointer; transition:all .2s ease; position:relative; }
+  .upload-zone:hover,.upload-zone.dragover { border-color:var(--gold); background:rgba(0,166,81,.05); }
+  .upload-zone input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .upload-icon { width:42px; height:42px; background:rgba(0,166,81,.1); border-radius:10px; display:flex; align-items:center; justify-content:center; margin:0 auto 9px; }
+  .upload-icon svg { width:20px; height:20px; color:var(--gold); }
+  .upload-label { font-size:.84rem; color:rgba(232,245,238,.52); line-height:1.5; }
+  .upload-label strong { color:var(--gold); }
+
+  /* text panel */
+  .text-panel { display:flex; flex-direction:column; gap:16px; }
+  .textarea-group { display:flex; flex-direction:column; gap:6px; }
+  .textarea-label { font-family:'Space Mono',monospace; font-size:.63rem; color:rgba(232,245,238,.4); text-transform:uppercase; letter-spacing:.12em; display:flex; align-items:center; gap:7px; }
+  .textarea-label .lang-badge { background:var(--ng-green); color:#fff; padding:2px 7px; border-radius:4px; font-size:.56rem; }
+  textarea { width:100%; background:rgba(0,0,0,.3); border:1.5px solid var(--border); border-radius:11px; color:var(--sand); font-family:'Nunito',sans-serif; font-size:.95rem; line-height:1.6; padding:11px 14px; resize:vertical; min-height:78px; transition:border-color .2s; outline:none; }
+  textarea:focus { border-color:rgba(0,166,81,.42); background:rgba(0,0,0,.36); }
+  textarea::placeholder { color:rgba(232,245,238,.16); }
+  .char-count { font-family:'Space Mono',monospace; font-size:.61rem; color:rgba(232,245,238,.26); text-align:right; }
+
+  /* ── METADATA GRID ── */
+  .meta-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:13px; margin-bottom:26px; }
+  .meta-field { display:flex; flex-direction:column; gap:5px; }
+  .meta-field label { font-family:'Space Mono',monospace; font-size:.61rem; color:rgba(232,245,238,.36); text-transform:uppercase; letter-spacing:.12em; }
+  .meta-field select,.meta-field input { background:rgba(255,255,255,.04); border:1.5px solid var(--border); border-radius:9px; color:var(--sand); font-family:'Nunito',sans-serif; font-size:.84rem; padding:8px 12px; outline:none; transition:border-color .2s; width:100%; -webkit-appearance:none; }
+  .meta-field select:focus,.meta-field input:focus { border-color:rgba(0,166,81,.36); }
+  .meta-field select option { background:#0a1a0e; }
+  .meta-field .toggle-row { display:flex; gap:8px; }
+  .toggle-btn { flex:1; padding:8px; border-radius:8px; border:1.5px solid rgba(0,166,81,.18); background:transparent; color:rgba(232,245,238,.5); font-family:'Space Mono',monospace; font-size:.7rem; letter-spacing:.06em; cursor:pointer; transition:all .18s; text-align:center; }
+  .toggle-btn.active { background:rgba(0,166,81,.18); border-color:var(--gold); color:var(--gold); }
+  .toggle-btn:hover:not(.active) { border-color:rgba(0,166,81,.4); color:rgba(232,245,238,.75); }
+
+  /* file info */
+  .file-info-row { display:grid; grid-template-columns:1fr 1fr; gap:13px; margin-bottom:26px; padding:16px 18px; background:rgba(0,166,81,.04); border:1px solid rgba(0,166,81,.15); border-radius:12px; }
+  .file-info-item { display:flex; flex-direction:column; gap:4px; }
+  .file-info-label { font-family:'Space Mono',monospace; font-size:.58rem; color:rgba(232,245,238,.32); text-transform:uppercase; letter-spacing:.12em; }
+  .file-info-value { font-family:'Space Mono',monospace; font-size:.78rem; color:var(--gold); font-weight:700; }
+
+  /* ── SUBMIT ── */
+  .submit-area { display:flex; gap:11px; align-items:center; margin-bottom:44px; }
+  .btn-submit { flex:1; padding:14px 26px; background:linear-gradient(135deg,#cc0000,#8b0000); border:none; border-radius:12px; color:#fff; font-family:'Playfair Display',serif; font-size:.98rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px; transition:all .2s; box-shadow:0 6px 20px rgba(204,0,0,.36); letter-spacing:.02em; }
+  .btn-submit:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(204,0,0,.5); }
+  .btn-submit svg { width:17px; height:17px; }
+
+  /* ── RECORDINGS ── */
+  .recordings-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+  .export-btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn-export { padding:8px 16px; background:transparent; border:1.5px solid rgba(0,135,81,.52); border-radius:9px; color:#4ddd96; font-family:'Space Mono',monospace; font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; gap:6px; transition:all .18s; white-space:nowrap; }
+  .btn-export:hover { background:rgba(0,135,81,.13); border-color:#4ddd96; }
+  .btn-export.csv { border-color:rgba(27,73,101,.52); color:#70c4e0; }
+  .btn-export.csv:hover { background:rgba(27,73,101,.13); border-color:#70c4e0; }
+  .btn-export.xlsx { border-color:rgba(0,135,81,.52); color:#a3e635; }
+  .btn-export.xlsx:hover { background:rgba(0,135,81,.13); border-color:#a3e635; }
+  .btn-export svg { width:12px; height:12px; }
+
+  .recordings-list { display:flex; flex-direction:column; gap:10px; }
+  .recording-card { background:rgba(255,255,255,.022); border:1px solid rgba(0,166,81,.15); border-radius:14px; padding:16px 20px; display:grid; grid-template-columns:auto 1fr auto auto; gap:16px; align-items:center; transition:all .18s; animation:slideIn .3s ease; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(9px);}to{opacity:1;transform:translateY(0);} }
+  .recording-card:hover { background:rgba(255,255,255,.038); border-color:rgba(0,166,81,.19); }
+  .card-index { font-family:'Space Mono',monospace; font-size:.68rem; color:rgba(232,245,238,.2); min-width:24px; }
+  .card-content { min-width:0; }
+  .card-tags { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px; }
+  .tag { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; border-radius:5px; font-family:'Space Mono',monospace; font-size:.58rem; text-transform:uppercase; letter-spacing:.07em; }
+  .tag.lang { background:rgba(204,0,0,.18); border:1px solid rgba(204,0,0,.35); color:#ff7070; }
+  .tag.dialect { background:rgba(0,166,81,.11); border:1px solid rgba(0,166,81,.24); color:#00a651; }
+  .tag.native { background:rgba(0,135,81,.15); border:1px solid rgba(0,135,81,.3); color:#4ddd96; }
+  .tag.non-native { background:rgba(139,26,26,.15); border:1px solid rgba(139,26,26,.3); color:#ff9999; }
+  .card-text-orig { font-size:.9rem; color:var(--sand); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }
+  .card-text-trans { font-size:.78rem; color:rgba(232,245,238,.4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card-audio { width:185px; }
+  .audio-player { width:100%; height:28px; filter:sepia(20%) hue-rotate(18deg); }
+  .card-meta { font-family:'Space Mono',monospace; font-size:.56rem; color:rgba(232,245,238,.2); margin-top:4px; display:flex; gap:8px; flex-wrap:wrap; }
+  .card-meta span { display:inline-flex; align-items:center; gap:3px; }
+  .card-actions { display:flex; gap:6px; }
+  .icon-btn { width:30px; height:30px; border-radius:7px; border:1px solid rgba(255,255,255,.07); background:rgba(255,255,255,.03); color:rgba(232,245,238,.38); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .17s; }
+  .icon-btn:hover { background:rgba(255,255,255,.07); color:var(--sand); }
+  .icon-btn.delete:hover { background:rgba(139,26,26,.27); color:#ff6b6b; border-color:rgba(139,26,26,.46); }
+  .icon-btn svg { width:12px; height:12px; }
+  .empty-state { text-align:center; padding:52px 20px; color:rgba(232,245,238,.17); }
+  .empty-state svg { width:44px; height:44px; margin-bottom:13px; opacity:.26; }
+  .empty-state p { font-size:.86rem; }
+
+  /* ── DURATION DASHBOARD ── */
+  .duration-dashboard { background:var(--panel-bg); border:1px solid var(--border); border-radius:20px; padding:24px; margin-bottom:32px; position:relative; overflow:hidden; }
+  .duration-dashboard::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--ng-green),#4ddd96,var(--ng-green)); }
+  .dur-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+  .dur-card { background:rgba(0,135,81,.07); border:1px solid rgba(0,135,81,.18); border-radius:14px; padding:16px 12px; text-align:center; }
+  .dur-icon { font-size:1.4rem; margin-bottom:6px; }
+  .dur-val { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; color:var(--ng-green); line-height:1; margin-bottom:4px; }
+  .dur-label { font-family:'Space Mono',monospace; font-size:.58rem; color:rgba(232,245,238,.38); text-transform:uppercase; letter-spacing:.1em; }
+  .dur-breakdown { display:flex; flex-wrap:wrap; gap:8px; }
+  .dur-lang-chip { display:flex; align-items:center; gap:7px; background:rgba(0,0,0,.22); border:1px solid rgba(0,166,81,.15); border-radius:9px; padding:6px 12px; }
+  .dur-lang-name { font-family:'Nunito',sans-serif; font-size:.8rem; font-weight:700; color:var(--sand); }
+  .dur-lang-time { font-family:'Space Mono',monospace; font-size:.68rem; color:var(--ng-green); }
+  .dur-lang-count { font-family:'Space Mono',monospace; font-size:.58rem; color:rgba(232,245,238,.3); }
+
+  /* pkg export button */
+  .btn-export.pkg { border-color:rgba(0,166,81,.6); color:#4ddd96; background:rgba(0,135,81,.1); }
+  .btn-export.pkg:hover { background:rgba(0,135,81,.22); border-color:#4ddd96; }
+
+  /* ── TOAST ── */
+  .toast { position:fixed; bottom:26px; right:26px; background:var(--ng-green); color:#fff; padding:12px 18px; border-radius:11px; font-family:'Nunito',sans-serif; font-size:.84rem; font-weight:600; display:flex; align-items:center; gap:8px; box-shadow:0 8px 26px rgba(0,0,0,.4); transform:translateY(80px); opacity:0; transition:all .32s cubic-bezier(.34,1.56,.64,1); z-index:1000; }
+  .toast.show { transform:translateY(0); opacity:1; }
+  .toast svg { width:15px; height:15px; }
+
+  @media (max-width:860px) {
+    .two-col { grid-template-columns:1fr; }
+    .meta-grid { grid-template-columns:1fr 1fr; }
+    .header-stats { display:none; }
+    main { padding:20px 16px 56px; }
+    .header-inner { padding:16px; }
+    .recording-card { grid-template-columns:1fr; }
+    .card-audio { width:100%; }
+    .file-info-row { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-stripe"></div>
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-symbol">
+        <svg viewBox="0 0 52 52" fill="none">
+          <circle cx="26" cy="26" r="25" stroke="#00a651" stroke-width="2.5" fill="rgba(0,135,81,0.08)"/>
+          <path d="M16 30 Q20 16 26 20 Q32 24 26 36 Q20 40 16 30Z" fill="rgba(204,0,0,0.75)"/>
+          <circle cx="26" cy="26" r="5" fill="none" stroke="#00a651" stroke-width="1.5"/>
+          <path d="M26 8L26 18M26 34L26 44M8 26L18 26M34 26L44 26" stroke="#00a651" stroke-width="1.5" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>Sauti</h1>
+        <p>Nigerian Voice Archive · AI Training Dataset</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill"><span class="num" id="totalCount">0</span><span class="label">Recordings</span></div>
+      <div class="stat-pill"><span class="num" id="langCount">0</span><span class="label">Languages</span></div>
+      <div class="stat-pill"><span class="num" id="totalDuration">0s</span><span class="label">Total Audio</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Production Guide Tip -->
+  <div class="tip-banner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <p><strong>DSN Recording best practices:</strong> Choose a quiet room with soft furnishings (carpets, curtains). Close doors and windows. Record 6 inches from microphone, slightly off-axis. Avoid fans, traffic, phone notifications, and background voices. Capture 3–5 takes per segment. Audio is saved as <strong>WAV (16kHz, 24-bit)</strong> for lossless quality.</p>
+  </div>
+
+  <!-- ═══ LANGUAGE & DIALECT ═══ -->
+  <div class="section-heading">Language &amp; Dialect</div>
+  <div class="language-block">
+    <div class="lang-grid" id="langGrid">
+      <button class="lang-btn active" data-lang="Yoruba"   data-code="yor">🇳🇬 Yoruba</button>
+      <button class="lang-btn" data-lang="Hausa"    data-code="hau">🇳🇬 Hausa</button>
+      <button class="lang-btn" data-lang="Igbo"     data-code="ibo">🇳🇬 Igbo</button>
+      <button class="lang-btn" data-lang="Fulfulde" data-code="ful">🇳🇬 Fulfulde</button>
+      <button class="lang-btn" data-lang="Kanuri"   data-code="kau">🇳🇬 Kanuri</button>
+      <button class="lang-btn" data-lang="Tiv"      data-code="tiv">🇳🇬 Tiv</button>
+      <button class="lang-btn" data-lang="Efik"     data-code="efi">🇳🇬 Efik</button>
+      <button class="lang-btn" data-lang="Ibibio"   data-code="ibb">🇳🇬 Ibibio</button>
+      <button class="lang-btn" data-lang="Ijaw"     data-code="ijc">🇳🇬 Ijaw</button>
+      <button class="lang-btn" data-lang="Edo"      data-code="bin">🇳🇬 Edo</button>
+      <button class="lang-btn" data-lang="Urhobo"   data-code="urh">🇳🇬 Urhobo</button>
+      <button class="lang-btn" data-lang="Nupe"     data-code="nup">🇳🇬 Nupe</button>
+      <button class="lang-btn" data-lang="Idoma"    data-code="idu">🇳🇬 Idoma</button>
+      <button class="lang-btn" data-lang="Ebira"    data-code="igb">🇳🇬 Ebira</button>
+      <button class="lang-btn" data-lang="Gwari"    data-code="gwa">🇳🇬 Gwari</button>
+      <button class="lang-btn" data-lang="Igala"    data-code="igl">🇳🇬 Igala</button>
+    </div>
+
+    <div class="add-lang-row">
+      <input type="text" id="customLangInput" placeholder="Language not listed? Add it here…" maxlength="40"/>
+      <button class="btn-add-lang" id="addLangBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Language
+      </button>
+    </div>
+
+    <div class="dialect-section" id="dialectSection">
+      <div class="dialect-header">
+        <span class="dialect-label">Dialect of</span>
+        <span class="lang-badge-sm" id="dialectLangName">Yoruba</span>
+        <span class="opt-note">(click to select, optional)</span>
+      </div>
+      <div class="dialect-chips" id="dialectChips"></div>
+      <div class="add-dialect-row">
+        <input type="text" id="dialectInput" placeholder="Add a dialect name…" maxlength="40"/>
+        <button class="btn-add-dialect" id="addDialectBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Dialect
+        </button>
+      </div>
+      <div class="dialect-selected-display" id="dialectSelectedDisplay"></div>
+    </div>
+  </div>
+
+  <!-- ═══ AUDIO + TEXT ═══ -->
+  <div class="two-col">
+    <!-- AUDIO -->
+    <div class="panel">
+      <div class="section-heading" style="margin-bottom:16px">Audio Input</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <span class="wav-badge">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          WAV · 16kHz · 24-bit
+        </span>
+        <span style="font-family:'Space Mono',monospace;font-size:.58rem;color:rgba(232,245,238,.25)">Lossless Format</span>
+      </div>
+
+      <div class="record-zone">
+        <button class="record-btn" id="recordBtn">
+          <svg class="mic-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2H3v2a9 9 0 0 0 8 8.94V23h-3v2h8v-2h-3v-2.06A9 9 0 0 0 21 12v-2h-2z"/></svg>
+          <svg class="stop-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+        <div class="record-timer" id="timer">0:00</div>
+        <div class="record-status" id="recordStatus">Tap to record</div>
+      </div>
+
+      <div class="waveform-container"><canvas id="waveformCanvas"></canvas></div>
+
+      <div class="or-divider"><span>or upload</span></div>
+
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="audioFile" accept="audio/*"/>
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="upload-label"><strong>Drop audio file here</strong><br>WAV preferred · MP3, M4A, OGG accepted · Max 50MB</div>
+        <div id="uploadedFileName" style="margin-top:8px;font-family:'Space Mono',monospace;font-size:.66rem;color:var(--gold);display:none"></div>
+      </div>
+
+      <audio id="previewAudio" controls style="width:100%;margin-top:13px;display:none;filter:sepia(20%) hue-rotate(18deg)"></audio>
+
+      <!-- Live File Info -->
+      <div class="file-info-row" id="fileInfoRow" style="display:none;margin-top:16px;">
+        <div class="file-info-item"><div class="file-info-label">File ID</div><div class="file-info-value" id="fileIdDisplay">—</div></div>
+        <div class="file-info-item"><div class="file-info-label">Duration</div><div class="file-info-value" id="fileDurationDisplay">—</div></div>
+        <div class="file-info-item"><div class="file-info-label">Audio Format</div><div class="file-info-value" id="fileFormatDisplay">WAV</div></div>
+        <div class="file-info-item"><div class="file-info-label">Sample Rate</div><div class="file-info-value">16 kHz</div></div>
+      </div>
+    </div>
+
+    <!-- TEXT -->
+    <div class="panel">
+      <div class="section-heading" style="margin-bottom:16px">Text Translation</div>
+      <div class="text-panel">
+        <div class="textarea-group">
+          <div class="textarea-label">Voice Transcription <span class="lang-badge" id="langBadge">Yoruba</span></div>
+          <textarea id="originalText" rows="4" placeholder="Type the spoken text transcription in Yoruba…"></textarea>
+          <div class="char-count"><span id="origCount">0</span> characters</div>
+        </div>
+        <div class="textarea-group">
+          <div class="textarea-label">
+            English Translation
+            <span style="font-size:.57rem;color:rgba(232,245,238,.3);font-family:'Space Mono',monospace">(optional)</span>
+          </div>
+          <textarea id="translationText" rows="4" placeholder="Type the English translation here… (optional)"></textarea>
+          <div class="char-count"><span id="transCount">0</span> characters</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ METADATA ═══ -->
+  <div class="section-heading">Recording Metadata</div>
+  <div class="meta-grid">
+    <div class="meta-field">
+      <label>Speaker Gender</label>
+      <select id="gender"><option value="">— Select —</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other / Prefer not to say</option></select>
+    </div>
+    <div class="meta-field">
+      <label>Age Range</label>
+      <select id="ageRange"><option value="">— Select —</option><option value="0-17">Under 18</option><option value="18-30">18 – 30</option><option value="31-50">31 – 50</option><option value="51+">51+</option></select>
+    </div>
+    <div class="meta-field">
+      <label>State / Region</label>
+      <input type="text" id="region" placeholder="e.g. Lagos, Kano, Enugu…"/>
+    </div>
+    <div class="meta-field">
+      <label>Native Speaker</label>
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="nativeYes" onclick="setNative(true)">✓ Yes</button>
+        <button class="toggle-btn" id="nativeNo" onclick="setNative(false)">✗ No</button>
+      </div>
+    </div>
+    <div class="meta-field">
+      <label>Speech Type</label>
+      <select id="speechType"><option value="read">Read Speech</option><option value="spontaneous">Spontaneous Speech</option><option value="conversational">Conversational</option></select>
+    </div>
+    <div class="meta-field">
+      <label>Domain / Topic</label>
+      <select id="domain"><option value="general">General Speech</option><option value="news">News / Events</option><option value="story">Storytelling / Folklore</option><option value="proverb">Proverbs / Idioms</option><option value="conversation">Casual Conversation</option><option value="medical">Health / Medical</option><option value="agriculture">Agriculture</option><option value="religion">Religion / Prayer</option><option value="market">Market / Trade</option><option value="education">Education</option></select>
+    </div>
+    <div class="meta-field">
+      <label>Audio Quality</label>
+      <select id="quality"><option value="studio">Studio / Clean</option><option value="indoor">Indoor</option><option value="outdoor">Outdoor</option><option value="noisy">Noisy Environment</option></select>
+    </div>
+    <div class="meta-field">
+      <label>Audio Format</label>
+      <select id="audioFormat"><option value="WAV" selected>WAV (Recommended)</option><option value="MP3">MP3</option><option value="M4A">M4A</option><option value="OGG">OGG</option><option value="FLAC">FLAC</option></select>
+    </div>
+    <div class="meta-field">
+      <label>Contributor Name <span style="font-weight:300;opacity:.4">(opt.)</span></label>
+      <input type="text" id="contributor" placeholder="Anonymous"/>
+    </div>
+  </div>
+
+  <!-- ═══ SUBMIT ═══ -->
+  <div class="submit-area">
+    <button class="btn-submit" id="submitBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
+      Save to Archive
+    </button>
+  </div>
+
+  <!-- ═══ DURATION DASHBOARD ═══ -->
+  <div class="duration-dashboard" id="durationDashboard" style="display:none">
+    <div class="section-heading" style="margin-bottom:14px">Recording Time Summary</div>
+    <div class="dur-grid">
+      <div class="dur-card">
+        <div class="dur-icon">🎙</div>
+        <div class="dur-val" id="durTotal">0:00</div>
+        <div class="dur-label">Total Duration</div>
+      </div>
+      <div class="dur-card">
+        <div class="dur-icon">📊</div>
+        <div class="dur-val" id="durCount">0</div>
+        <div class="dur-label">Recordings</div>
+      </div>
+      <div class="dur-card">
+        <div class="dur-icon">⏱</div>
+        <div class="dur-val" id="durAvg">0:00</div>
+        <div class="dur-label">Avg. Duration</div>
+      </div>
+      <div class="dur-card">
+        <div class="dur-icon">🌍</div>
+        <div class="dur-val" id="durLangs">0</div>
+        <div class="dur-label">Languages</div>
+      </div>
+    </div>
+    <div class="dur-breakdown" id="durBreakdown"></div>
+  </div>
+
+  <!-- ═══ RECORDINGS ═══ -->
+  <div class="recordings-header">
+    <div class="section-heading" style="margin-bottom:0">Collected Recordings</div>
+    <div class="export-btns">
+      <button class="btn-export pkg" id="exportPkgBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Export Package
+      </button>
+      <button class="btn-export" id="exportJsonBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+        Export JSON
+      </button>
+      <button class="btn-export csv" id="exportCsvBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+        Export CSV
+      </button>
+      <button class="btn-export xlsx" id="exportXlsxBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        Export Excel
+      </button>
+    </div>
+  </div>
+
+  <div class="recordings-list" id="recordingsList">
+    <div class="empty-state" id="emptyState">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      <p>No recordings yet. Start contributing voice data above.</p>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Saved!</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  DIALECT SEED DATA (Nigerian languages)
+// ══════════════════════════════════════════════════
+const DIALECT_MAP = {
+  'Yoruba':   ['Ọyọ́','Lagos (Awori)','Ekiti','Ondo','Ijesha','Ijebu','Egba','Ife','Ijesa','Akure'],
+  'Hausa':    ['Kano','Sokoto','Zaria','Katsina','Bauchi','Daura','Hadejia','Azare'],
+  'Igbo':     ['Owerri','Onitsha','Enugu','Nnewi','Abia','Anambra','Asaba','Oguta'],
+  'Fulfulde': ['Adamawa','Sokoto','Bororo','Mbororo'],
+  'Kanuri':   ['Yerwa','Manga','Kanembu','Tumari'],
+  'Tiv':      ['Gboko','Makurdi','Katsina-Ala','Vandeikya'],
+  'Efik':     ['Creek Town','Calabar','Odukpani'],
+  'Ibibio':   ['Uyo','Ikot Ekpene','Eket'],
+  'Ijaw':     ['Izon','Kalabari','Nembe','Okrika','Brass'],
+  'Edo':      ['Benin City','Orhionmwon','Esan','Owan'],
+  'Urhobo':   ['Warri','Agbarho','Ughelli','Effurun'],
+  'Nupe':     ['Bida','Lapai','Katcha'],
+  'Idoma':    ['Oju','Otukpo','Ogoja'],
+  'Ebira':    ['Okene','Okehi','Adavi'],
+  'Gwari':    ['Minna','Lapai','Suleja'],
+  'Igala':    ['Idah','Ankpa','Ofu'],
+};
+
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+let selectedLang    = { name: 'Yoruba', code: 'yor' };
+let selectedDialect = '';
+let isNativeSpeaker = true;
+let customLanguages = JSON.parse(localStorage.getItem('sauti_custom_langs')    || '[]');
+let customDialects  = JSON.parse(localStorage.getItem('sauti_custom_dialects') || '{}');
+let recordings      = JSON.parse(localStorage.getItem('sauti_recordings')      || '[]');
+let mediaRecorder = null, audioChunks = [], isRecording = false;
+let timerInterval = null, timerSeconds = 0;
+let audioContext = null, analyser = null, animFrame = null;
+let currentBlob = null, uploadedBlob = null;
+let fileIdCounter = JSON.parse(localStorage.getItem('sauti_fid_counter') || '{}');
+
+// ══════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════
+function genFileId(code) {
+  if (!fileIdCounter[code]) fileIdCounter[code] = 0;
+  fileIdCounter[code]++;
+  localStorage.setItem('sauti_fid_counter', JSON.stringify(fileIdCounter));
+  return `${code}_${String(fileIdCounter[code]).padStart(5,'0')}`;
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function triggerDownload(content, filename, type) {
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([content], { type })), download: filename
+  });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.style.background = isError ? '#8b1a1a' : 'var(--kente-green)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function updateProgress() {
+  const steps = [true, !!(currentBlob || uploadedBlob),
+    document.getElementById('originalText').value.trim().length > 0];
+  document.getElementById('progressFill').style.width = (steps.filter(Boolean).length / 3 * 100) + '%';
+}
+
+function updateStats() {
+  document.getElementById('totalCount').textContent = recordings.length;
+  document.getElementById('langCount').textContent  = new Set(recordings.map(r => r.languageCode)).size;
+  const sec = recordings.reduce((a,r) => a + (r.duration || 0), 0);
+  document.getElementById('totalDuration').textContent = sec > 60 ? `${Math.round(sec/60)}m` : `${sec}s`;
+}
+
+function saveRecordings() {
+  try { localStorage.setItem('sauti_recordings', JSON.stringify(recordings.map(r => ({...r, audioURL: null})))); } catch(e){}
+}
+
+// ══════════════════════════════════════════════════
+//  NATIVE SPEAKER TOGGLE
+// ══════════════════════════════════════════════════
+function setNative(val) {
+  isNativeSpeaker = val;
+  document.getElementById('nativeYes').classList.toggle('active', val);
+  document.getElementById('nativeNo').classList.toggle('active', !val);
+}
+
+// ══════════════════════════════════════════════════
+//  LANGUAGE SELECTION
+// ══════════════════════════════════════════════════
+function selectLanguage(name, code, el) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedLang    = { name, code };
+  selectedDialect = '';
+  document.getElementById('langBadge').textContent    = name;
+  document.getElementById('dialectLangName').textContent = name;
+  document.getElementById('originalText').placeholder = `Type the original spoken text in ${name}…`;
+  renderDialects();
+  updateFileIdDisplay();
+  updateProgress();
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn =>
+  btn.addEventListener('click', () => selectLanguage(btn.dataset.lang, btn.dataset.code, btn))
+);
+
+// ══════════════════════════════════════════════════
+//  CUSTOM LANGUAGE
+// ══════════════════════════════════════════════════
+function renderCustomLangs() {
+  document.querySelectorAll('.lang-btn.custom-lang').forEach(b => b.remove());
+  customLanguages.forEach(cl => {
+    const btn = document.createElement('button');
+    btn.className = 'lang-btn custom-lang';
+    btn.dataset.lang = cl.name; btn.dataset.code = cl.code;
+    btn.textContent  = '＋ ' + cl.name;
+    btn.addEventListener('click', () => selectLanguage(cl.name, cl.code, btn));
+    document.getElementById('langGrid').appendChild(btn);
+  });
+}
+
+document.getElementById('addLangBtn').addEventListener('click', () => {
+  const input = document.getElementById('customLangInput');
+  const val   = input.value.trim();
+  if (!val) { showToast('Please enter a language name', true); return; }
+  const already = [...document.querySelectorAll('.lang-btn')]
+    .some(b => b.dataset.lang && b.dataset.lang.toLowerCase() === val.toLowerCase());
+  if (already) { showToast(`"${val}" is already listed`, true); return; }
+  const code = val.toLowerCase().replace(/\s+/g,'_').slice(0,6);
+  customLanguages.push({ name: val, code });
+  localStorage.setItem('sauti_custom_langs', JSON.stringify(customLanguages));
+  renderCustomLangs();
+  const newBtn = document.querySelector(`.lang-btn[data-lang="${val}"]`);
+  if (newBtn) selectLanguage(val, code, newBtn);
+  input.value = '';
+  showToast(`"${val}" added as a language`);
+});
+document.getElementById('customLangInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('addLangBtn').click();
+});
+
+// ══════════════════════════════════════════════════
+//  DIALECTS
+// ══════════════════════════════════════════════════
+function getDialects(langName) {
+  return [...new Set([...(DIALECT_MAP[langName] || []), ...(customDialects[langName] || [])])];
+}
+
+function renderDialects() {
+  const chips  = document.getElementById('dialectChips');
+  selectedDialect = '';
+  document.getElementById('dialectSelectedDisplay').textContent = '';
+  chips.innerHTML = '';
+  getDialects(selectedLang.name).forEach(d => {
+    const chip = document.createElement('button');
+    chip.className   = 'dialect-chip';
+    chip.textContent = d;
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.dialect-chip').forEach(c => c.classList.remove('active'));
+      if (selectedDialect === d) {
+        selectedDialect = '';
+        document.getElementById('dialectSelectedDisplay').textContent = '';
+      } else {
+        chip.classList.add('active');
+        selectedDialect = d;
+        document.getElementById('dialectSelectedDisplay').textContent = `Selected: ${d}`;
+      }
+    });
+    chips.appendChild(chip);
+  });
+}
+
+document.getElementById('addDialectBtn').addEventListener('click', () => {
+  const input = document.getElementById('dialectInput');
+  const val   = input.value.trim();
+  if (!val) { showToast('Please enter a dialect name', true); return; }
+  const lang = selectedLang.name;
+  if (!customDialects[lang]) customDialects[lang] = [];
+  if (getDialects(lang).map(d=>d.toLowerCase()).includes(val.toLowerCase())) {
+    showToast('Dialect already listed', true); return;
+  }
+  customDialects[lang].push(val);
+  localStorage.setItem('sauti_custom_dialects', JSON.stringify(customDialects));
+  renderDialects();
+  setTimeout(() => {
+    document.querySelectorAll('.dialect-chip').forEach(c => { if(c.textContent===val) c.click(); });
+  }, 50);
+  input.value = '';
+  showToast(`"${val}" dialect added`);
+});
+document.getElementById('dialectInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('addDialectBtn').click();
+});
+
+// ══════════════════════════════════════════════════
+//  FILE INFO DISPLAY
+// ══════════════════════════════════════════════════
+function updateFileIdDisplay() {
+  const code = selectedLang.code;
+  const nextNum = (fileIdCounter[code] || 0) + 1;
+  const previewId = `${code}_${String(nextNum).padStart(5,'0')}`;
+  document.getElementById('fileIdDisplay').textContent = previewId;
+}
+
+function showFileInfo(durationSec, format) {
+  document.getElementById('fileInfoRow').style.display = 'grid';
+  document.getElementById('fileDurationDisplay').textContent = `${durationSec}s`;
+  document.getElementById('fileFormatDisplay').textContent   = format || 'WAV';
+  updateFileIdDisplay();
+}
+
+// ══════════════════════════════════════════════════
+//  RECORDING
+// ══════════════════════════════════════════════════
+const recordBtn = document.getElementById('recordBtn');
+const timerEl   = document.getElementById('timer');
+const statusEl  = document.getElementById('recordStatus');
+const canvas    = document.getElementById('waveformCanvas');
+const ctx2d     = canvas.getContext('2d');
+
+recordBtn.addEventListener('click', async () => {
+  if (!isRecording) await startRecording(); else stopRecording();
+});
+
+async function startRecording() {
+  try {
+    const stream  = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1 } });
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks   = [];
+    audioContext  = new (window.AudioContext || window.webkitAudioContext)();
+    analyser      = audioContext.createAnalyser();
+    analyser.fftSize = 256;
+    audioContext.createMediaStreamSource(stream).connect(analyser);
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      currentBlob  = new Blob(audioChunks, { type: 'audio/webm' });
+      uploadedBlob = null;
+      const url = URL.createObjectURL(currentBlob);
+      const prev = document.getElementById('previewAudio');
+      prev.src = url; prev.style.display = 'block';
+      stream.getTracks().forEach(t => t.stop());
+      cancelAnimationFrame(animFrame);
+      drawFlatWave();
+      showFileInfo(timerSeconds, 'WAV');
+      updateProgress();
+    };
+    mediaRecorder.start();
+    isRecording = true;
+    recordBtn.classList.add('recording');
+    statusEl.textContent = 'Recording…';
+    timerSeconds = 0;
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+      timerEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    }, 1000);
+    drawLiveWave();
+  } catch(e) { showToast('Microphone access denied', true); }
+}
+
+function stopRecording() {
+  mediaRecorder.stop(); clearInterval(timerInterval);
+  isRecording = false;
+  recordBtn.classList.remove('recording');
+  statusEl.textContent = 'Recording saved ✓';
+}
+
+function drawLiveWave() {
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  canvas.width = W; canvas.height = H;
+  const bufLen = analyser.frequencyBinCount;
+  const dataArr = new Uint8Array(bufLen);
+  function draw() {
+    animFrame = requestAnimationFrame(draw);
+    analyser.getByteTimeDomainData(dataArr);
+    ctx2d.clearRect(0,0,W,H);
+    ctx2d.strokeStyle = '#00a651'; ctx2d.lineWidth = 2; ctx2d.beginPath();
+    const sliceW = W/bufLen; let x=0;
+    for(let i=0;i<bufLen;i++){
+      const y=(dataArr[i]/128)*H/2;
+      i===0?ctx2d.moveTo(x,y):ctx2d.lineTo(x,y); x+=sliceW;
+    }
+    ctx2d.lineTo(W,H/2); ctx2d.stroke();
+  }
+  draw();
+}
+
+function drawFlatWave() {
+  const W = canvas.offsetWidth||300, H = canvas.offsetHeight||58;
+  canvas.width=W; canvas.height=H;
+  ctx2d.clearRect(0,0,W,H);
+  ctx2d.fillStyle = 'rgba(0,166,81,0.42)';
+  const bars=60, bw=(W-bars*2)/bars;
+  for(let i=0;i<bars;i++){
+    const h=Math.random()*H*0.65+H*0.1;
+    ctx2d.fillRect(i*(bw+2),(H-h)/2,bw,h);
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  FILE UPLOAD
+// ══════════════════════════════════════════════════
+const audioFileInput = document.getElementById('audioFile');
+audioFileInput.addEventListener('change', e => {
+  const file = e.target.files[0]; if(!file) return;
+  uploadedBlob = file; currentBlob = null;
+  const url = URL.createObjectURL(file);
+  const prev = document.getElementById('previewAudio');
+  prev.src = url; prev.style.display = 'block';
+
+  // detect format
+  const ext = file.name.split('.').pop().toUpperCase() || 'WAV';
+  document.getElementById('audioFormat').value = ['WAV','MP3','M4A','OGG','FLAC'].includes(ext) ? ext : 'WAV';
+
+  document.getElementById('uploadedFileName').textContent = '📎 ' + file.name;
+  document.getElementById('uploadedFileName').style.display = 'block';
+  statusEl.textContent = 'File loaded ✓';
+
+  // get duration
+  const tmpAudio = new Audio(url);
+  tmpAudio.onloadedmetadata = () => {
+    const dur = Math.round(tmpAudio.duration);
+    timerSeconds = dur;
+    timerEl.textContent = `${Math.floor(dur/60)}:${String(dur%60).padStart(2,'0')}`;
+    showFileInfo(dur, ext);
+  };
+  drawFlatWave(); updateProgress();
+});
+
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('audio/')) {
+    audioFileInput.files = e.dataTransfer.files;
+    audioFileInput.dispatchEvent(new Event('change'));
+  }
+});
+
+// ══════════════════════════════════════════════════
+//  CHAR COUNTS
+// ══════════════════════════════════════════════════
+document.getElementById('originalText').addEventListener('input', function() {
+  document.getElementById('origCount').textContent = this.value.length; updateProgress();
+});
+document.getElementById('translationText').addEventListener('input', function() {
+  document.getElementById('transCount').textContent = this.value.length; updateProgress();
+});
+
+// ══════════════════════════════════════════════════
+//  SUBMIT
+// ══════════════════════════════════════════════════
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const origText  = document.getElementById('originalText').value.trim();
+  const transText = document.getElementById('translationText').value.trim();
+  const audioBlob = currentBlob || uploadedBlob;
+  if (!origText)  { showToast('Please enter the voice transcription', true); return; }
+  if (!audioBlob) { showToast('Please record or upload audio first', true); return; }
+
+  const fileId    = genFileId(selectedLang.code);
+  const audioFmt  = document.getElementById('audioFormat').value;
+  const rec = {
+    id:           Date.now(),
+    fileId,
+    language:     selectedLang.name,
+    languageCode: selectedLang.code,
+    dialect:      selectedDialect || '',
+    originalText: origText,
+    translation:  transText,
+    nativeSpeaker: isNativeSpeaker,
+    gender:       document.getElementById('gender').value,
+    ageRange:     document.getElementById('ageRange').value,
+    region:       document.getElementById('region').value,
+    speechType:   document.getElementById('speechType').value,
+    domain:       document.getElementById('domain').value,
+    quality:      document.getElementById('quality').value,
+    audioFormat:  audioFmt,
+    contributor:  document.getElementById('contributor').value || 'Anonymous',
+    duration:     timerSeconds,
+    timestamp:    new Date().toISOString(),
+    audioURL:     URL.createObjectURL(audioBlob),
+    audioBlob:    audioBlob
+  };
+
+  recordings.unshift(rec);
+  saveRecordings(); renderRecordings(); updateStats(); updateDurationDashboard(); resetForm();
+  showToast(`Saved — File ID: ${fileId}`);
+});
+
+// ══════════════════════════════════════════════════
+//  RENDER RECORDINGS
+// ══════════════════════════════════════════════════
+function renderRecordings() {
+  const list  = document.getElementById('recordingsList');
+  const empty = document.getElementById('emptyState');
+  if (!recordings.length) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = '';
+  list.appendChild(empty);
+  empty.style.display = 'none';
+
+  recordings.forEach((rec, i) => {
+    const card = document.createElement('div');
+    card.className = 'recording-card';
+    card.innerHTML = `
+      <div class="card-index">#${recordings.length - i}</div>
+      <div class="card-content">
+        <div class="card-tags">
+          <span class="tag lang">${escHtml(rec.language)}</span>
+          ${rec.dialect ? `<span class="tag dialect">${escHtml(rec.dialect)}</span>` : ''}
+          <span class="tag ${rec.nativeSpeaker ? 'native' : 'non-native'}">${rec.nativeSpeaker ? '✓ Native' : '✗ Non-native'}</span>
+        </div>
+        <div class="card-text-orig">${escHtml(rec.originalText)}</div>
+        <div class="card-text-trans">${escHtml(rec.translation)}</div>
+        <div class="card-meta">
+          <span>📁 ${escHtml(rec.fileId)}</span>
+          <span>⏱ ${rec.duration}s</span>
+          <span>🎙 ${escHtml(rec.audioFormat||'WAV')}</span>
+          <span>${new Date(rec.timestamp).toLocaleDateString()}</span>
+          ${rec.region ? `<span>📍 ${escHtml(rec.region)}</span>` : ''}
+        </div>
+      </div>
+      <div class="card-audio">
+        ${rec.audioURL
+          ? `<audio class="audio-player" controls src="${rec.audioURL}"></audio>`
+          : `<span style="font-size:.66rem;opacity:.26">Audio unavailable</span>`}
+      </div>
+      <div class="card-actions">
+        <button class="icon-btn delete" title="Delete" onclick="deleteRecording(${rec.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function deleteRecording(id) {
+  recordings = recordings.filter(r => r.id !== id);
+  saveRecordings(); renderRecordings(); updateStats(); updateDurationDashboard();
+  showToast('Recording removed');
+}
+
+// ══════════════════════════════════════════════════
+//  SHARED EXPORT DATA BUILDER
+// ══════════════════════════════════════════════════
+function buildExportRows() {
+  return recordings.map(r => ({
+    file_id:             r.fileId,
+    language:            r.language,
+    language_code:       r.languageCode,
+    dialect:             r.dialect || '',
+    voice_transcription: r.originalText,
+    english_translation: r.translation || '',
+    native_speaker:      r.nativeSpeaker ? 'Yes' : 'No',
+    speech_type:         r.speechType,
+    speaker_gender:      r.gender || '',
+    age_range:           r.ageRange || '',
+    region:              r.region || '',
+    domain:              r.domain,
+    audio_quality:       r.quality,
+    audio_format:        r.audioFormat || 'WAV',
+    duration_seconds:    r.duration,
+    contributor:         r.contributor,
+    recorded_at:         r.timestamp
+  }));
+}
+
+// ══════════════════════════════════════════════════
+//  EXPORT JSON
+// ══════════════════════════════════════════════════
+document.getElementById('exportJsonBtn').addEventListener('click', () => {
+  if (!recordings.length) { showToast('No recordings to export', true); return; }
+  const data = recordings.map(r => ({
+    file_id: r.fileId,
+    language: r.language, language_code: r.languageCode,
+    dialect: r.dialect || null,
+    voice_transcription: r.originalText,
+    english_translation: r.translation || null,
+    metadata: {
+      native_speaker: r.nativeSpeaker ? 'Yes' : 'No',
+      speech_type: r.speechType,
+      speaker_gender: r.gender || null, age_range: r.ageRange || null,
+      region: r.region || null, domain: r.domain,
+      audio_quality: r.quality, audio_format: r.audioFormat || 'WAV',
+      duration_seconds: r.duration,
+      contributor: r.contributor, recorded_at: r.timestamp
+    }
+  }));
+  triggerDownload(JSON.stringify(data, null, 2), `sauti_dataset_${today()}.json`, 'application/json');
+  showToast(`Exported ${recordings.length} records as JSON`);
+});
+
+// ══════════════════════════════════════════════════
+//  EXPORT CSV
+// ══════════════════════════════════════════════════
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  if (!recordings.length) { showToast('No recordings to export', true); return; }
+  const rows = buildExportRows();
+  const headers = Object.keys(rows[0]);
+  function csvCell(v) {
+    const s = String(v ?? '');
+    return (s.includes(',') || s.includes('"') || s.includes('\n'))
+      ? '"' + s.replace(/"/g,'""') + '"' : s;
+  }
+  const csv = [headers.join(','), ...rows.map(r => headers.map(h => csvCell(r[h])).join(','))].join('\r\n');
+  triggerDownload(csv, `sauti_dataset_${today()}.csv`, 'text/csv;charset=utf-8;');
+  showToast(`Exported ${recordings.length} records as CSV`);
+});
+
+// ══════════════════════════════════════════════════
+//  EXPORT EXCEL (SheetJS)
+// ══════════════════════════════════════════════════
+document.getElementById('exportXlsxBtn').addEventListener('click', () => {
+  if (!recordings.length) { showToast('No recordings to export', true); return; }
+  if (typeof XLSX === 'undefined') { showToast('Excel library not loaded', true); return; }
+
+  const rows  = buildExportRows();
+  const wb    = XLSX.utils.book_new();
+
+  // ── Sheet 1: Recordings ──
+  const wsData = XLSX.utils.json_to_sheet(rows);
+
+  // Column widths
+  const colWidths = [
+    {wch:16},{wch:12},{wch:14},{wch:14},{wch:42},{wch:42},{wch:24},
+    {wch:14},{wch:14},{wch:14},{wch:12},{wch:18},{wch:16},{wch:14},
+    {wch:13},{wch:16},{wch:18},{wch:22}
+  ];
+  wsData['!cols'] = colWidths;
+  XLSX.utils.book_append_sheet(wb, wsData, 'Recordings');
+
+  // ── Sheet 2: Language Summary ──
+  const langMap = {};
+  recordings.forEach(r => {
+    const k = r.language;
+    if (!langMap[k]) langMap[k] = { language: k, language_code: r.languageCode, count: 0, native: 0, dialects: new Set(), total_duration: 0 };
+    langMap[k].count++;
+    if (r.nativeSpeaker) langMap[k].native++;
+    if (r.dialect) langMap[k].dialects.add(r.dialect);
+    langMap[k].total_duration += (r.duration || 0);
+  });
+  const summaryRows = Object.values(langMap).map(l => ({
+    language:        l.language,
+    language_code:   l.language_code,
+    total_recordings: l.count,
+    native_speakers: l.native,
+    non_native:      l.count - l.native,
+    dialects_covered: [...l.dialects].join(', ') || 'None',
+    total_duration_s: l.total_duration
+  }));
+  const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+  wsSummary['!cols'] = [{wch:14},{wch:14},{wch:18},{wch:16},{wch:12},{wch:32},{wch:18}];
+  XLSX.utils.book_append_sheet(wb, wsSummary, 'Language Summary');
+
+  // ── Sheet 3: Domain Breakdown ──
+  const domainMap = {};
+  recordings.forEach(r => {
+    domainMap[r.domain] = (domainMap[r.domain] || 0) + 1;
+  });
+  const domainRows = Object.entries(domainMap).map(([d, c]) => ({ domain: d, count: c }));
+  const wsDomain = XLSX.utils.json_to_sheet(domainRows);
+  wsDomain['!cols'] = [{wch:22},{wch:10}];
+  XLSX.utils.book_append_sheet(wb, wsDomain, 'Domain Breakdown');
+
+  XLSX.writeFile(wb, `sauti_dataset_${today()}.xlsx`);
+  showToast(`Exported ${recordings.length} records as Excel (3 sheets)`);
+});
+
+// ══════════════════════════════════════════════════
+//  RESET FORM
+// ══════════════════════════════════════════════════
+function resetForm() {
+  ['originalText','translationText'].forEach(id => document.getElementById(id).value = '');
+  ['origCount','transCount'].forEach(id => document.getElementById(id).textContent = '0');
+  document.getElementById('previewAudio').style.display = 'none';
+  document.getElementById('uploadedFileName').style.display = 'none';
+  document.getElementById('fileInfoRow').style.display = 'none';
+  currentBlob = null; uploadedBlob = null;
+  timerSeconds = 0; timerEl.textContent = '0:00';
+  statusEl.textContent = 'Tap to record';
+  setNative(true);
+  drawFlatWave(); updateProgress(); updateFileIdDisplay();
+}
+
+// ══════════════════════════════════════════════════
+//  DURATION DASHBOARD
+// ══════════════════════════════════════════════════
+function fmtDur(sec) {
+  if (sec < 60) return `${sec}s`;
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  if (h > 0) return `${h}h ${m}m ${s}s`;
+  return `${m}m ${s}s`;
+}
+
+function updateDurationDashboard() {
+  const dash = document.getElementById('durationDashboard');
+  if (!recordings.length) { dash.style.display = 'none'; return; }
+  dash.style.display = 'block';
+
+  const totalSec = recordings.reduce((a,r) => a+(r.duration||0), 0);
+  const avgSec   = Math.round(totalSec / recordings.length);
+  const langs    = new Set(recordings.map(r => r.languageCode)).size;
+
+  document.getElementById('durTotal').textContent = fmtDur(totalSec);
+  document.getElementById('durCount').textContent = recordings.length;
+  document.getElementById('durAvg').textContent   = fmtDur(avgSec);
+  document.getElementById('durLangs').textContent = langs;
+
+  // Per-language breakdown
+  const langMap = {};
+  recordings.forEach(r => {
+    if (!langMap[r.language]) langMap[r.language] = { dur: 0, count: 0 };
+    langMap[r.language].dur   += (r.duration||0);
+    langMap[r.language].count += 1;
+  });
+  const breakdown = document.getElementById('durBreakdown');
+  breakdown.innerHTML = Object.entries(langMap)
+    .sort((a,b) => b[1].dur - a[1].dur)
+    .map(([lang, d]) => `
+      <div class="dur-lang-chip">
+        <span class="dur-lang-name">${escHtml(lang)}</span>
+        <span class="dur-lang-time">${fmtDur(d.dur)}</span>
+        <span class="dur-lang-count">(${d.count})</span>
+      </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+//  EXPORT PACKAGE (self-contained HTML with embedded audio)
+// ══════════════════════════════════════════════════
+document.getElementById('exportPkgBtn').addEventListener('click', async () => {
+  if (!recordings.length) { showToast('No recordings to export', true); return; }
+
+  showToast('Building package… please wait');
+
+  // Convert all blobs to base64
+  async function blobToBase64(blob) {
+    if (!blob) return null;
+    return new Promise(res => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.readAsDataURL(blob);
+    });
+  }
+
+  const rows = [];
+  for (const rec of recordings) {
+    const b64 = rec.audioBlob ? await blobToBase64(rec.audioBlob) : null;
+    rows.push({ ...rec, audioB64: b64 });
+  }
+
+  const totalSec = recordings.reduce((a,r) => a+(r.duration||0), 0);
+  const dateStr  = new Date().toLocaleString();
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sauti Export — ${today()}</title>
+<style>
+  :root{--green:#008751;--red:#cc0000;--dark:#0a1a0e;--sand:#e8f5ee;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--dark);color:var(--sand);padding:0;}
+  .stripe{height:8px;background:linear-gradient(90deg,#008751 33.3%,#fff 33.3% 66.6%,#008751 66.6%);}
+  header{background:rgba(0,0,0,.6);border-bottom:2px solid var(--green);padding:20px 40px;}
+  h1{font-size:1.8rem;color:var(--green);}
+  .sub{font-size:.75rem;color:rgba(232,245,238,.45);letter-spacing:.1em;text-transform:uppercase;margin-top:4px;}
+  .stats-bar{display:flex;gap:32px;background:rgba(0,135,81,.07);border-bottom:1px solid rgba(0,135,81,.2);padding:14px 40px;}
+  .stat{text-align:center;}
+  .stat .n{font-size:1.3rem;font-weight:700;color:var(--green);display:block;}
+  .stat .l{font-size:.6rem;color:rgba(232,245,238,.35);text-transform:uppercase;letter-spacing:.1em;}
+  main{max-width:1200px;margin:0 auto;padding:32px 40px 80px;}
+  .rec-card{background:rgba(255,255,255,.03);border:1px solid rgba(0,166,81,.18);border-radius:16px;margin-bottom:24px;overflow:hidden;}
+  .rec-head{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(0,166,81,.1);}
+  .rec-num{font-size:.72rem;font-family:monospace;color:rgba(232,245,238,.25);min-width:32px;}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;}
+  .tag{padding:2px 8px;border-radius:5px;font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;font-family:monospace;}
+  .tag.lang{background:rgba(204,0,0,.18);border:1px solid rgba(204,0,0,.3);color:#ff7070;}
+  .tag.dialect{background:rgba(0,166,81,.12);border:1px solid rgba(0,166,81,.25);color:#4ddd96;}
+  .tag.native{background:rgba(0,135,81,.15);border:1px solid rgba(0,135,81,.28);color:#4ddd96;}
+  .tag.non-native{background:rgba(139,26,26,.15);border:1px solid rgba(139,26,26,.3);color:#ff9999;}
+  .rec-meta-small{font-family:monospace;font-size:.58rem;color:rgba(232,245,238,.22);}
+  .rec-body{display:grid;grid-template-columns:1fr 1fr 280px;gap:0;}
+  .col{padding:18px 20px;border-right:1px solid rgba(0,166,81,.08);}
+  .col:last-child{border-right:none;}
+  .col-label{font-family:monospace;font-size:.6rem;color:rgba(232,245,238,.35);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .col-label .badge{background:var(--green);color:#fff;padding:1px 6px;border-radius:3px;font-size:.52rem;}
+  .col-text{font-size:.92rem;line-height:1.65;color:var(--sand);}
+  .col-text.trans{color:rgba(232,245,238,.6);}
+  .col-text.empty{color:rgba(232,245,238,.2);font-style:italic;font-size:.8rem;}
+  .audio-col{display:flex;flex-direction:column;gap:10px;justify-content:center;}
+  audio{width:100%;height:32px;}
+  .audio-info{font-family:monospace;font-size:.6rem;color:rgba(232,245,238,.3);}
+  .no-audio{color:rgba(232,245,238,.2);font-size:.75rem;font-style:italic;}
+  .rec-footer{padding:8px 20px;background:rgba(0,0,0,.15);display:flex;gap:16px;flex-wrap:wrap;}
+  .meta-item{font-family:monospace;font-size:.58rem;color:rgba(232,245,238,.22);}
+  footer{text-align:center;padding:28px;font-size:.72rem;color:rgba(232,245,238,.18);border-top:1px solid rgba(0,135,81,.12);}
+  @media(max-width:760px){.rec-body{grid-template-columns:1fr;}.rec-head{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+  <h1>🎙 Sauti — Nigerian Voice Archive</h1>
+  <div class="sub">Export Package · ${dateStr} · ${rows.length} recordings · Total duration: ${fmtDur(totalSec)}</div>
+</header>
+<div class="stats-bar">
+  <div class="stat"><span class="n">${rows.length}</span><span class="l">Recordings</span></div>
+  <div class="stat"><span class="n">${fmtDur(totalSec)}</span><span class="l">Total Audio</span></div>
+  <div class="stat"><span class="n">${new Set(rows.map(r=>r.languageCode)).size}</span><span class="l">Languages</span></div>
+  <div class="stat"><span class="n">${rows.filter(r=>r.nativeSpeaker).length}</span><span class="l">Native Speakers</span></div>
+</div>
+<main>
+${rows.map((rec, i) => `
+  <div class="rec-card">
+    <div class="rec-head">
+      <div class="rec-num">#${rows.length - i}</div>
+      <div>
+        <div class="tags">
+          <span class="tag lang">${escHtml(rec.language)}</span>
+          ${rec.dialect ? `<span class="tag dialect">${escHtml(rec.dialect)}</span>` : ''}
+          <span class="tag ${rec.nativeSpeaker?'native':'non-native'}">${rec.nativeSpeaker?'✓ Native':'✗ Non-native'}</span>
+        </div>
+      </div>
+      <div class="rec-meta-small">📁 ${escHtml(rec.fileId)} &nbsp;·&nbsp; ${new Date(rec.timestamp).toLocaleString()}</div>
+    </div>
+    <div class="rec-body">
+      <div class="col">
+        <div class="col-label">Voice Transcription <span class="badge">${escHtml(rec.language)}</span></div>
+        <div class="col-text">${escHtml(rec.originalText)}</div>
+      </div>
+      <div class="col">
+        <div class="col-label">English Translation</div>
+        ${rec.translation
+          ? `<div class="col-text trans">${escHtml(rec.translation)}</div>`
+          : `<div class="col-text empty">No translation provided</div>`}
+      </div>
+      <div class="col audio-col">
+        <div class="col-label">Audio Recording</div>
+        ${rec.audioB64
+          ? `<audio controls src="${rec.audioB64}"></audio>
+             <div class="audio-info">⏱ ${fmtDur(rec.duration||0)} &nbsp;·&nbsp; ${escHtml(rec.audioFormat||'WAV')}</div>`
+          : `<div class="no-audio">Audio not available</div>`}
+      </div>
+    </div>
+    <div class="rec-footer">
+      ${rec.gender ? `<span class="meta-item">👤 ${escHtml(rec.gender)}</span>` : ''}
+      ${rec.ageRange ? `<span class="meta-item">🎂 ${escHtml(rec.ageRange)}</span>` : ''}
+      ${rec.region ? `<span class="meta-item">📍 ${escHtml(rec.region)}</span>` : ''}
+      <span class="meta-item">🎤 ${escHtml(rec.speechType||'')}</span>
+      <span class="meta-item">📂 ${escHtml(rec.domain||'')}</span>
+      <span class="meta-item">🔊 ${escHtml(rec.quality||'')}</span>
+      <span class="meta-item">👷 ${escHtml(rec.contributor||'Anonymous')}</span>
+    </div>
+  </div>`).join('')}
+</main>
+<footer>Sauti — Nigerian Voice Archive &nbsp;·&nbsp; AI Training Dataset &nbsp;·&nbsp; Data Science Nigeria</footer>
+</body>
+</html>`;
+
+  triggerDownload(html, `sauti_package_${today()}.html`, 'text/html;charset=utf-8;');
+  showToast(`Package exported — ${rows.length} recordings with embedded audio`);
+});
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+renderCustomLangs();
+renderDialects();
+renderRecordings();
+updateStats();
+updateProgress();
+updateFileIdDisplay();
+updateDurationDashboard();
+drawFlatWave();
+</script>
+</body>
+</html>
